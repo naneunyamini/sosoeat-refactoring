@@ -3,6 +3,8 @@
 import type { ChangeEvent, RefObject } from 'react';
 import { useEffect, useState } from 'react';
 
+import { useObjectUrl } from '@/shared/lib/use-object-url';
+
 interface UseSosoTalkPostEditorImageParams {
   fileInputRef: RefObject<HTMLInputElement | null>;
   initialImageUrl?: string;
@@ -13,38 +15,27 @@ export function useSosoTalkPostEditorImage({
   initialImageUrl = '',
 }: UseSosoTalkPostEditorImageParams) {
   const [imageFile, setImageFile] = useState<File | null>(null);
-  // Preview URL is UI-only state for local rendering and should not be sent to the API.
-  const [imagePreviewUrl, setImagePreviewUrl] = useState(initialImageUrl);
+  const [remoteImageUrl, setRemoteImageUrl] = useState(initialImageUrl);
+  const objectUrl = useObjectUrl(imageFile);
+  // Object URL은 로컬 미리보기 전용이며 API payload로 전송하지 않습니다.
+  const imagePreviewUrl = objectUrl ?? remoteImageUrl;
 
   useEffect(() => {
-    setImagePreviewUrl(initialImageUrl);
+    setRemoteImageUrl(initialImageUrl);
   }, [initialImageUrl]);
-
-  useEffect(() => {
-    if (!imageFile) {
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(imageFile);
-    setImagePreviewUrl(objectUrl);
-
-    return () => {
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [imageFile]);
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const nextFile = event.target.files?.[0] ?? null;
     setImageFile(nextFile);
 
     if (!nextFile) {
-      setImagePreviewUrl('');
+      setRemoteImageUrl('');
     }
   };
 
   const handleImageRemove = () => {
     setImageFile(null);
-    setImagePreviewUrl('');
+    setRemoteImageUrl('');
 
     if (fileInputRef.current) {
       fileInputRef.current.value = '';

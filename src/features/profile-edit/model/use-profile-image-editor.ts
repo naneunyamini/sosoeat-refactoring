@@ -8,13 +8,15 @@ import { toast } from 'sonner';
 
 import { useUploadImage } from '@/entities/image';
 import { getCroppedImg } from '@/shared/lib/image-crop';
+import { useObjectUrl } from '@/shared/lib/use-object-url';
 import { PresignedUrlRequestFolderEnum } from '@/shared/types/generated-client';
 
 export function useProfileImageEditor(onChange: (url: string) => void) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { mutateAsync, isPending } = useUploadImage(PresignedUrlRequestFolderEnum.Users);
 
-  const [rawSrc, setRawSrc] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const rawSrc = useObjectUrl(imageFile);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -25,8 +27,7 @@ export function useProfileImageEditor(onChange: (url: string) => void) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (rawSrc) URL.revokeObjectURL(rawSrc);
-    setRawSrc(URL.createObjectURL(file));
+    setImageFile(file);
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     setCropModalOpen(true);
@@ -40,8 +41,7 @@ export function useProfileImageEditor(onChange: (url: string) => void) {
       const file = new File([blob], 'profile.jpg', { type: 'image/jpeg' });
       const publicUrl = await mutateAsync(file);
       if (publicUrl) onChange(publicUrl);
-      URL.revokeObjectURL(rawSrc);
-      setRawSrc(null);
+      setImageFile(null);
       setCropModalOpen(false);
     } catch (error) {
       Sentry.captureException(error, {
@@ -56,8 +56,7 @@ export function useProfileImageEditor(onChange: (url: string) => void) {
   };
 
   const handleCropCancel = () => {
-    if (rawSrc) URL.revokeObjectURL(rawSrc);
-    setRawSrc(null);
+    setImageFile(null);
     setCropModalOpen(false);
   };
 
