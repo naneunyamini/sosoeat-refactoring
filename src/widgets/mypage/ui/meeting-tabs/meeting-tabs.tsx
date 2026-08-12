@@ -35,7 +35,7 @@ export function MeetingTabs() {
   const setActiveTab = (value: TabValue) => {
     setOptimisticTab(value);
     startTransition(() => {
-      router.replace(`/mypage?tab=${value}`);
+      router.replace(`/mypage?tab=${value}`, { scroll: false });
     });
   };
 
