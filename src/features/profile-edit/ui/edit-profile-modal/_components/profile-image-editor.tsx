@@ -41,6 +41,7 @@ export function ProfileImageEditor({ imageUrl, onChange }: ProfileImageEditorPro
           src={toHttpsUrl(imageUrl) || '/images/basic-profile.svg'}
           alt="프로필 이미지"
           fill
+          sizes="(min-width: 768px) 200px, 130px"
           className="ring-sosoeat-gray-300 rounded-full object-cover ring-1"
         />
         <input
