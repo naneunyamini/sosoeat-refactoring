@@ -11,6 +11,8 @@ import { getCroppedImg } from '@/shared/lib/image-crop';
 import { useObjectUrl } from '@/shared/lib/use-object-url';
 import { PresignedUrlRequestFolderEnum } from '@/shared/types/generated-client';
 
+const PROFILE_IMAGE_MAX_SIZE = 400;
+
 export function useProfileImageEditor(onChange: (url: string) => void) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { mutateAsync, isPending } = useUploadImage(PresignedUrlRequestFolderEnum.Users);
@@ -37,8 +39,12 @@ export function useProfileImageEditor(onChange: (url: string) => void) {
   const handleCropConfirm = async () => {
     if (!rawSrc || !croppedAreaPixels) return;
     try {
-      const blob = await getCroppedImg(rawSrc, croppedAreaPixels);
+      const blob = await getCroppedImg(rawSrc, croppedAreaPixels, {
+        maxWidth: PROFILE_IMAGE_MAX_SIZE,
+        maxHeight: PROFILE_IMAGE_MAX_SIZE,
+      });
       const file = new File([blob], 'profile.jpg', { type: 'image/jpeg' });
+
       const publicUrl = await mutateAsync(file);
       if (publicUrl) onChange(publicUrl);
       setImageFile(null);
