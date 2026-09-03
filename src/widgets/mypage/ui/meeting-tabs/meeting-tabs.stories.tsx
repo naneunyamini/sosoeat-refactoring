@@ -29,4 +29,7 @@ type Story = StoryObj<typeof MeetingTabs>;
 
 export const Default: Story = {
   name: '반응형',
+  args: {
+    activeTab: 'all',
+  },
 };
