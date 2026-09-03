@@ -1,3 +1,8 @@
+## 🌟 리팩토링
+[이미지 미리보기 Object URL 생명주기 관리 공통화](https://github.com/naneunyamini/sosoeat-refactoring/issues/6)
+<br/>
+[마이페이지 탭을 서버 렌더링 및 Hydration 구조로 개선](https://github.com/naneunyamini/sosoeat-refactoring/issues/7)
+
 ## 📌 프로젝트 소개
 
 <div align="center">
